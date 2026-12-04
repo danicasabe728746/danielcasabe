@@ -147,6 +147,14 @@
   #trailers-grid .cell-info { border-top:0; padding:0.8rem 1rem 1.2rem; }
   .award-block { margin-top:3rem; border-top:1px solid var(--line); }
   @media (max-width: 768px) { #trailers-grid { grid-template-columns: 1fr; } }
+  .pair-poster { position:relative; }
+  .laurel { position:absolute; right:3%; top:5%; width:30%; max-width:150px; z-index:2; pointer-events:none; border-radius:50%; background:radial-gradient(circle, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 72%); aspect-ratio:1; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 1px 6px rgba(0,0,0,0.75)); }
+  .laurel svg { position:absolute; inset:0; width:100%; height:100%; fill:#e9cf86; }
+  .laurel-text { position:relative; text-align:center; color:#fff; display:flex; flex-direction:column; align-items:center; line-height:1.05; width:58%; }
+  .laurel-text .l-top { font-family:'Cormorant',serif; font-size:clamp(0.8rem,1.35vw,1.15rem); font-weight:400; }
+  .laurel-text .l-fest { font-size:clamp(0.4rem,0.6vw,0.55rem); letter-spacing:0.14em; text-transform:uppercase; margin-top:0.25rem; }
+  .laurel-text .l-year { font-size:clamp(0.4rem,0.6vw,0.55rem); letter-spacing:0.14em; margin-top:0.15rem; color:#e9cf86; }
+  .award-big { font-size:0.72rem; font-weight:400; color:#8a6a12; letter-spacing:0.1em; }
 </style>
 </head>
 <body>
@@ -213,22 +221,42 @@
   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   */
   const TRAILERS = [
-    { youtube: 'YM6NHUXCHhs', title: 'El Invierno', poster: 'afiche-el-invierno.jpg', still: 'still-el-invierno.jpg?v=2', meta: '2016', award: 'Best Trailer · Mar del Plata IFF 2016' },
+    { id: '1247058558', title: 'Cuando yo existía (When I Existed)', poster: 'afiche-cuando-yo-existia.jpg', meta: 'Dir. Ale Damiani & Martín Avdolov · 2026', award: 'World Premiere · Tallinn Black Nights 2026' },
+    { youtube: 'YM6NHUXCHhs', title: 'El Invierno', poster: 'afiche-el-invierno.jpg', still: 'still-el-invierno.jpg?v=2', meta: '2016', laurel: true, award: 'Best Trailer · Mar del Plata Int\'l Film Festival 2016', awardEs: 'Mejor Tráiler · Festival Internacional de Cine de Mar del Plata 2016' },
     { youtube: 'MLvd4gyHNJ4', title: 'Jauja', poster: 'afiche-jauja.jpg', still: 'still-jauja.jpg', meta: '' },
     { id: '1191398977', title: 'La Sudestada', poster: './img:001%20LA%20SUDESTADA%202023.jpg', meta: 'Dir. Daniel Casabé & Edgardo Dieleke · 2023' },
-    { id: '1191398974', title: 'Cracks de Nácar', still: 'still-cracks-de-nacar.jpg', poster: './img:003%20CRACKS%20DE%20NACAR%202012.jpg', meta: 'Dir. Daniel Casabé & Edgardo Dieleke · 2011' },
     { youtube: 'eXeGdL8HPC8', title: 'Norma', poster: 'afiche-norma.jpg', still: 'still-norma.jpg', meta: '' },
     { youtube: 'CWdEzK52Wkw', title: 'Al Desierto', poster: 'afiche-al-desierto.jpg', still: 'still-al-desierto.jpg', meta: '' },
     { youtube: '-YbwPl2xrZs', title: 'Los que vuelven', poster: 'LOS%20QUE%20VUELVEN.png', still: 'still-los-que-vuelven.jpg', meta: '' },
+    { id: '1191398974', title: 'Cracks de Nácar', still: 'still-cracks-de-nacar.jpg', poster: './img:003%20CRACKS%20DE%20NACAR%202012.jpg', meta: 'Dir. Daniel Casabé & Edgardo Dieleke · 2011' },
     { youtube: 'EoLgemzE-Jg', title: 'Yo Niña', poster: 'afiche-yo-nina.jpg', still: 'still-yo-nina.jpg', meta: '' },
     { id: '1249469421', title: 'Buena Vista Social Club: Adiós', poster: 'afiche-buena-vista-social-club.jpg', still: 'still-buena-vista-social-club.jpg', meta: 'Dir. Lucy Walker · 2017' },
     { youtube: 'H8bs5txLb_M', title: 'El Desierto', poster: 'afiche-el-desierto.jpg', still: 'still-el-desierto.jpg', meta: 'Dir. Christoph Behl · 2015' },
-    { id: '1247058558', title: 'Cuando yo existía (When I Existed)', poster: 'afiche-cuando-yo-existia.jpg', meta: 'Dir. Ale Damiani & Martín Avdolov · 2026', award: 'World Premiere · Tallinn Black Nights 2026' },
     { youtube: 'On7tiL-JRvY', title: 'Soy tu mensaje', poster: 'afiche-soy-tu-mensaje.jpg', still: 'still-soy-tu-mensaje.jpg', meta: 'Dir. Ricardo M. Jacobo · 2026' },
   ];
 
   let currentList = [], currentIdx = 0;
   const playable = TRAILERS.filter(t => t.id || t.youtube);
+
+  function laurelBranch(flip) {
+    // rama izquierda: hojas a lo largo de un arco, de abajo (250°) hacia arriba (115°)
+    let leaves = '', stem = '';
+    const n = 9;
+    for (let k = 0; k < n; k++) {
+      const deg = 250 - k * (135 / (n - 1)), a = deg * Math.PI / 180;
+      const x = 60 + 47 * Math.cos(a), y = 60 - 47 * Math.sin(a);
+      const size = 1 - k * 0.04;
+      const th = 180 - deg;                       // tangente al arco
+      leaves += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(3.4*size).toFixed(1)}" ry="${(8.6*size).toFixed(1)}" transform="rotate(${(th + 28).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)}) translate(0 -7)"/>`;
+      leaves += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(3.4*size).toFixed(1)}" ry="${(8.6*size).toFixed(1)}" transform="rotate(${(th - 28).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)}) translate(0 -7)"/>`;
+    }
+    stem = `<path d="M ${(60+47*Math.cos(255*Math.PI/180)).toFixed(1)} ${(60-47*Math.sin(255*Math.PI/180)).toFixed(1)} A 47 47 0 0 1 ${(60+47*Math.cos(118*Math.PI/180)).toFixed(1)} ${(60-47*Math.sin(118*Math.PI/180)).toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1.3"/>`;
+    return `<g${flip ? ' transform="translate(120 0) scale(-1 1)"' : ''}>${stem}${leaves}</g>`;
+  }
+  function laurelHTML() {
+    return `<div class="laurel"><svg viewBox="0 0 120 120" aria-hidden="true">${laurelBranch(false)}${laurelBranch(true)}</svg>
+      <div class="laurel-text"><span class="l-top" data-en="Best Trailer" data-es="Mejor Tráiler">Best Trailer</span><span class="l-fest">Mar del Plata</span><span class="l-year">2016</span></div></div>`;
+  }
 
   function buildGrid() {
     const grid = document.getElementById('trailers-grid');
@@ -241,14 +269,14 @@
           <div class="pair-poster"${item.poster ? ` style="background-image:url('${item.poster}')"` : ''}>${item.poster ? '' : 'afiche'}</div>
           <div class="pair-video">
             <div class="cell-inner">
-              <div class="cell-bg c${i % 14}" id="bg-${i}"></div>
+              <div class="cell-bg c${i % 14}" id="bg-${i}"></div>${item.laurel ? laurelHTML() : ''}
               ${ok ? '<div class="cell-overlay"><div class="play-ring"><div class="play-tri"></div></div></div>' : '<div class="pending-label">video pendiente</div>'}
             </div>
           </div>
         </div>
         <div class="cell-info"><div class="cell-title">${item.title}</div>
           ${item.meta ? `<div class="cell-meta">${item.meta}</div>` : ''}
-          ${item.award ? `<div class="award">★ ${item.award}</div>` : ''}</div>
+          ${item.award ? `<div class="award${item.laurel ? ' award-big' : ''}"${item.awardEs ? ` data-en="★ ${item.award}" data-es="★ ${item.awardEs}"` : ''}>★ ${item.award}</div>` : ''}</div>
 `;
       if (ok) cell.onclick = () => openModal(playable, playable.indexOf(item));
       grid.appendChild(cell);
